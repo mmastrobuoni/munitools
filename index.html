@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuniTools | Fiscal Workbench</title>
+  <meta name="description" content="Fiscal Workbench helps Massachusetts cities and towns build a General Fund forecast, compare budget scenarios, and explain the tradeoffs.">
+  <link rel="canonical" href="https://mikemastrobuoni.com/munitools/">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #122b43;
+      --muted: #476077;
+      --blue: #17488b;
+      --paper: #fff;
+      --wash: #edf4fc;
+      --rule: #cfdce9;
+      --surplus: #37817b;
+      --gap: #a94a39;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-size: 100%;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    .wrap { width: min(74rem, calc(100% - 3rem)); margin-inline: auto; }
+    a { color: var(--blue); text-underline-offset: .23em; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #2171c9; outline-offset: 4px; }
+    .topbar { border-bottom: 1px solid var(--rule); }
+    .topbar .wrap, footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .topbar .wrap { min-height: 4.6rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-weight: 760; font-size: 1.31rem; letter-spacing: -.04em; text-decoration: none; }
+    .mark { display: inline-flex; align-items: end; justify-content: center; gap: 3px; width: 2rem; height: 2rem; padding-bottom: .47rem; border-radius: .42rem; background: var(--blue); }
+    .mark span { width: 3px; background: white; border-radius: 1px; height: .49rem; }
+    .mark span:nth-child(2) { height: .73rem; }
+    .mark span:nth-child(3) { height: 1rem; }
+    .top-contact { font-weight: 650; }
+    .hero { background: var(--wash); border-bottom: 1px solid var(--rule); }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.09fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(3rem, 7vw, 6.5rem); }
+    .overline { color: var(--blue); font-size: .875rem; font-weight: 750; letter-spacing: .065em; margin: 0 0 1rem; }
+    h1, h2, h3, p { margin-block-start: 0; }
+    h1, h2 { letter-spacing: -.06em; line-height: 1.04; }
+    h1 { font-size: clamp(2.65rem, 5.45vw, 4.9rem); margin-block-end: 1.3rem; max-width: 11ch; }
+    h2 { font-size: clamp(2rem, 4vw, 3.15rem); margin-block-end: 1.45rem; }
+    h3 { line-height: 1.23; letter-spacing: -.025em; font-size: 1.23rem; margin-block-end: .55rem; }
+    p { line-height: 1.63; }
+    .lead { max-width: 37ch; font-size: 1.13rem; color: var(--muted); margin-bottom: 1.6rem; }
+    .cta { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; color: white; background: var(--blue); border-radius: .45rem; padding: .81rem 1.17rem; }
+    .cta:hover { background: #10376f; }
+    figure { margin: 0; }
+    .demo { background: white; border: 1px solid var(--rule); border-radius: .9rem; padding: clamp(.95rem, 2.5vw, 1.6rem); box-shadow: 0 12px 30px #17385510; }
+    .demo-title { margin-bottom: .3rem; font-size: 1.28rem; line-height: 1.2; letter-spacing: -.035em; }
+    .demo-note { margin: 0 0 1.25rem; color: var(--muted); font-size: .875rem; }
+    .choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .choices[hidden] { display: none; }
+    .choices button { color: var(--blue); background: white; border: 1px solid #a2b6cc; border-radius: .36rem; padding: .5rem .69rem; font: inherit; font-size: .875rem; font-weight: 660; cursor: pointer; }
+    .choices button:hover { background: var(--wash); }
+    .choices button[aria-pressed="true"] { color: white; background: var(--blue); border-color: var(--blue); }
+    .chart { --positive-region: 3.65rem; --negative-region: 6.2rem; list-style: none; margin: 1.1rem 0 .15rem; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: linear-gradient(var(--rule), var(--rule)) 0 var(--positive-region) / 100% 1px no-repeat; }
+    .chart li { min-width: 0; display: grid; justify-items: center; grid-template-rows: var(--positive-region) var(--negative-region) auto auto; }
+    .bar { grid-column: 1; width: min(65%, 3.65rem); height: calc(var(--size) * 1rem); }
+    .bar.gap { grid-row: 2; align-self: start; background: var(--gap); border-radius: 0 0 .23rem .23rem; }
+    .bar.surplus { grid-row: 1; align-self: end; background: var(--surplus); border-radius: .23rem .23rem 0 0; }
+    .bar.zero { grid-row: 1; align-self: end; height: 2px; background: var(--ink); }
+    .year { grid-column: 1; grid-row: 3; color: var(--muted); font-size: .875rem; }
+    .value { grid-column: 1; grid-row: 4; font-size: .875rem; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .takeaway { margin: 1rem 0 0; padding-top: .82rem; border-top: 1px solid var(--rule); color: var(--ink); font-size: .92rem; font-weight: 650; }
+    .use-cases { padding-block: clamp(3.25rem, 6.5vw, 5.25rem); }
+    .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 4vw, 3.4rem); }
+    .cases article { border-top: 2px solid #48828d; padding-top: 1rem; }
+    .cases p, .founder p { color: var(--muted); margin-bottom: 0; }
+    .about { padding-bottom: clamp(2.6rem, 6vw, 4.5rem); }
+    .about .wrap { border-top: 1px solid var(--rule); padding-top: 2.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+    .founder h2 { max-width: 16ch; }
+    .founder p { max-width: 51ch; }
+    .contact { background: var(--ink); color: white; border-radius: .85rem; padding: clamp(1.5rem, 4vw, 2.55rem); }
+    .contact h2 { font-size: clamp(1.8rem, 3.7vw, 2.55rem); margin-bottom: .65rem; }
+    .contact p { max-width: 39ch; color: #e1edfa; margin-bottom: 1.15rem; }
+    .contact .cta { background: white; color: var(--blue); }
+    .contact .cta:hover { background: #e1edfa; }
+    .contact a:focus-visible { outline-color: white; }
+    .email { display: block; color: #e1edfa; margin-top: .8rem; font-size: .875rem; overflow-wrap: anywhere; }
+    footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
+    footer .wrap { padding-block: 1.3rem; }
+    @media (max-width: 52rem) {
+      .hero .wrap, .about .wrap { grid-template-columns: 1fr; }
+      .lead { max-width: 43ch; }
+    }
+    @media (max-width: 38rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .cases { grid-template-columns: 1fr; }
+      .topbar .wrap { min-height: 3.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <span class="mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        MuniTools
+      </a>
+      <a class="top-contact" href="#contact">Contact</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap">
+        <div>
+          <p class="overline">Fiscal Workbench</p>
+          <h1 id="headline">See the budget gap before it opens.</h1>
+          <p class="lead">Build a five-year General Fund forecast, test budget choices, and explain what changed. Built for Massachusetts cities and towns.</p>
+          <a class="cta" href="#contact">Request a walkthrough</a>
+        </div>
+        <figure class="demo" aria-labelledby="demo-title">
+          <figcaption>
+            <h2 class="demo-title" id="demo-title">Recurring General Fund balance</h2>
+            <p class="demo-note">Illustrative forecast · Fictional figures</p>
+          </figcaption>
+          <div class="choices" role="group" aria-label="Example scenario" hidden>
+            <button type="button" data-scenario="baseline" aria-pressed="true">Baseline</button>
+            <button type="button" data-scenario="growth" aria-pressed="false">Slower new growth</button>
+            <button type="button" data-scenario="override" aria-pressed="false">Test an override</button>
+          </div>
+          <ul class="chart" aria-label="Annual recurring balances">
+            <li><span class="bar surplus" style="--size: 1.125" aria-hidden="true"></span><span class="year">FY28</span><strong class="value">+$0.9M</strong></li>
+            <li><span class="bar surplus" style="--size: .375" aria-hidden="true"></span><span class="year">FY29</span><strong class="value">+$0.3M</strong></li>
+            <li><span class="bar gap" style="--size: .875" aria-hidden="true"></span><span class="year">FY30</span><strong class="value">−$0.7M</strong></li>
+            <li><span class="bar gap" style="--size: 1.875" aria-hidden="true"></span><span class="year">FY31</span><strong class="value">−$1.5M</strong></li>
+            <li><span class="bar gap" style="--size: 3" aria-hidden="true"></span><span class="year">FY32</span><strong class="value">−$2.4M</strong></li>
+          </ul>
+          <p class="takeaway" aria-live="polite" aria-atomic="true">Baseline. The recurring gap opens in FY30 and reaches $2.4M by FY32.</p>
+        </figure>
+      </div>
+    </section>
+    <section class="use-cases wrap" aria-labelledby="cases-title">
+      <h2 id="cases-title">What you can test</h2>
+      <div class="cases">
+        <article>
+          <h3>Can we afford level services?</h3>
+          <p>Adjust new growth, school spending, wages, or health insurance and see when recurring expenses start to outpace revenue.</p>
+        </article>
+        <article>
+          <h3>What would an override buy us?</h3>
+          <p>Compare a no-override case with different Proposition 2½ operating override amounts and dates. See how long each option covers the gap.</p>
+        </article>
+        <article>
+          <h3>What changed from the last forecast?</h3>
+          <p>Compare two scenarios side by side and use the assumptions summary to show which changes drove the result.</p>
+        </article>
+      </div>
+    </section>
+    <section class="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <div class="founder">
+          <h2 id="about-title">Built by a municipal budget director.</h2>
+          <p>I’m Mike Mastrobuoni. I built Fiscal Workbench around the questions that come up in municipal budget meetings: what changed, what can we afford, and how long will a decision hold up?</p>
+        </div>
+        <div class="contact" id="contact">
+          <h2>See how it works.</h2>
+          <p>Tell me what your city or town is working through. I’ll walk you through the planner using an example that fits your budget question.</p>
+          <a class="cta" href="mailto:michaelmastrobuoni@gmail.com?subject=Fiscal%20Workbench%20walkthrough">Email Mike</a>
+          <a class="email" href="mailto:michaelmastrobuoni@gmail.com?subject=Fiscal%20Workbench%20walkthrough">michaelmastrobuoni@gmail.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>MuniTools</span>
+      <span>An independent project by Mike Mastrobuoni</span>
+    </div>
+  </footer>
+  <script>
+    const scenarios = {
+      baseline: {
+        balances: [0.9, 0.3, -0.7, -1.5, -2.4],
+        summary: 'Baseline. The recurring gap opens in FY30 and reaches $2.4M by FY32.'
+      },
+      growth: {
+        balances: [0.5, -0.5, -1.9, -3.1, -4.4],
+        summary: 'Slower new growth. With $400,000 less new growth each year, the gap opens a year earlier in FY29.'
+      },
+      override: {
+        balances: [0.9, 0.3, 1.3, 0.6, -0.3],
+        summary: 'Override example. A $2M override in FY30 closes the gap through FY31. A $0.3M gap returns in FY32.'
+      }
+    };
+
+    const choices = document.querySelector('.choices');
+    const buttons = [...choices.querySelectorAll('button')];
+    const chartYears = [...document.querySelectorAll('.chart li')];
+    const takeaway = document.querySelector('.takeaway');
+
+    choices.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      const scenario = scenarios[button.dataset.scenario];
+      buttons.forEach((choice) => {
+        choice.setAttribute('aria-pressed', String(choice === button));
+      });
+
+      chartYears.forEach((year, index) => {
+        const balance = scenario.balances[index];
+        const bar = year.querySelector('.bar');
+        const sign = balance > 0 ? '+' : balance < 0 ? '−' : '';
+        bar.className = balance > 0 ? 'bar surplus' : balance < 0 ? 'bar gap' : 'bar zero';
+        bar.style.setProperty('--size', Math.abs(balance) * 1.25);
+        year.querySelector('.value').textContent = sign + '$' + Math.abs(balance).toFixed(1) + 'M';
+      });
+
+      takeaway.textContent = scenario.summary;
+    });
+    choices.hidden = false;
+  </script>
+</body>
+</html>
